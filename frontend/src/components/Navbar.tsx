@@ -1,103 +1,145 @@
-import React from 'react';
-import { Camera, UserPlus, Users } from 'lucide-react';
+import React, { useState } from 'react';
+import { Camera, UserPlus, Users, LogOut, User as UserIcon, Settings as SettingsIcon, Radio, Monitor, Menu, X } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import './Navbar.css';
 
 interface NavbarProps {
-  currentPage: 'live' | 'enroll' | 'attendance';
-  onNavigate: (page: 'live' | 'enroll' | 'attendance') => void;
+  currentPage: 'live' | 'enroll' | 'attendance' | 'settings' | 'cctv' | 'production';
+  onNavigate: (page: 'live' | 'enroll' | 'attendance' | 'settings' | 'cctv' | 'production') => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
-  return (
-    <nav style={styles.nav}>
-      <div style={styles.brand}>
-        <Camera size={24} />
-        <span style={styles.brandText}>Face Recognition Attendance</span>
-      </div>
-      <div style={styles.navLinks}>
-        <button
-          style={{
-            ...styles.navButton,
-            ...(currentPage === 'live' ? styles.navButtonActive : {}),
-          }}
-          onClick={() => onNavigate('live')}
-        >
-          <Camera size={18} />
-          <span>Live Recognition</span>
-        </button>
-        <button
-          style={{
-            ...styles.navButton,
-            ...(currentPage === 'enroll' ? styles.navButtonActive : {}),
-          }}
-          onClick={() => onNavigate('enroll')}
-        >
-          <UserPlus size={18} />
-          <span>Enroll Student</span>
-        </button>
-        <button
-          style={{
-            ...styles.navButton,
-            ...(currentPage === 'attendance' ? styles.navButtonActive : {}),
-          }}
-          onClick={() => onNavigate('attendance')}
-        >
-          <Users size={18} />
-          <span>Attendance</span>
-        </button>
-      </div>
-    </nav>
-  );
-};
+  const { user, logout } = useAuth();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-const styles: Record<string, React.CSSProperties> = {
-  nav: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: '1.25rem 2.5rem',
-    backgroundColor: '#0f172a',
-    color: 'white',
-    boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
-    borderBottom: '2px solid #1e293b',
-    width: '100%',
-  },
-  brand: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '0.875rem',
-    fontSize: '1.5rem',
-    fontWeight: '700',
-    letterSpacing: '-0.025em',
-  },
-  brandText: {
-    fontSize: '1.5rem',
-    background: 'linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)',
-    WebkitBackgroundClip: 'text',
-    WebkitTextFillColor: 'transparent',
-    backgroundClip: 'text',
-  },
-  navLinks: {
-    display: 'flex',
-    gap: '0.5rem',
-  },
-  navButton: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '0.625rem',
-    padding: '0.75rem 1.5rem',
-    backgroundColor: 'transparent',
-    color: '#cbd5e1',
-    border: 'none',
-    borderRadius: '0.75rem',
-    cursor: 'pointer',
-    fontSize: '0.9375rem',
-    fontWeight: '500',
-    transition: 'all 0.2s',
-  },
-  navButtonActive: {
-    backgroundColor: '#3b82f6',
-    color: 'white',
-    boxShadow: '0 4px 6px -1px rgba(59, 130, 246, 0.4)',
-    fontWeight: '600',
-  },
+  const handleNavigate = (page: 'live' | 'enroll' | 'attendance' | 'settings' | 'cctv' | 'production') => {
+    onNavigate(page);
+    setMobileMenuOpen(false);
+  };
+
+  return (
+    <>
+      <nav className="navbar-container glass animate-fade-in">
+        <div className="brand">
+          <Camera size={28} className="brand-icon" />
+          <span className="brand-text">FaceRecog AI</span>
+        </div>
+
+        {/* Desktop Navigation */}
+        <div className="nav-links">
+          <button
+            className={`nav-item ${currentPage === 'live' ? 'active' : ''}`}
+            onClick={() => onNavigate('live')}
+          >
+            <Camera size={18} />
+            <span>Live View</span>
+          </button>
+          <button
+            className={`nav-item ${currentPage === 'enroll' ? 'active' : ''}`}
+            onClick={() => onNavigate('enroll')}
+          >
+            <UserPlus size={18} />
+            <span>Enroll</span>
+          </button>
+          <button
+            className={`nav-item ${currentPage === 'attendance' ? 'active' : ''}`}
+            onClick={() => onNavigate('attendance')}
+          >
+            <Users size={18} />
+            <span>Records</span>
+          </button>
+          <button
+            className={`nav-item ${currentPage === 'cctv' ? 'active' : ''}`}
+            onClick={() => onNavigate('cctv')}
+          >
+            <Radio size={18} />
+            <span>CCTV Setup</span>
+          </button>
+          <button
+            className={`nav-item ${currentPage === 'production' ? 'active' : ''}`}
+            onClick={() => onNavigate('production')}
+          >
+            <Monitor size={18} />
+            <span>Production</span>
+          </button>
+          <button
+            className={`nav-item ${currentPage === 'settings' ? 'active' : ''}`}
+            onClick={() => onNavigate('settings')}
+          >
+            <SettingsIcon size={18} />
+            <span>Settings</span>
+          </button>
+        </div>
+
+        <div className="nav-user-section">
+          {/* Mobile Menu Button */}
+          <button
+            className="mobile-menu-btn glass"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="Toggle menu"
+          >
+            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+
+          <div className="user-profile">
+            <div className="user-avatar">
+              <UserIcon size={16} />
+            </div>
+            <span className="user-name">{user?.username}</span>
+          </div>
+          <button className="logout-btn" onClick={logout} title="End Session">
+            <LogOut size={18} />
+          </button>
+        </div>
+      </nav>
+
+      {/* Mobile Menu Overlay */}
+      {mobileMenuOpen && (
+        <div className="mobile-menu animate-fade-in">
+          <button
+            className={`mobile-menu-item ${currentPage === 'live' ? 'active' : ''}`}
+            onClick={() => handleNavigate('live')}
+          >
+            <Camera size={20} />
+            <span>Live Recognition</span>
+          </button>
+          <button
+            className={`mobile-menu-item ${currentPage === 'enroll' ? 'active' : ''}`}
+            onClick={() => handleNavigate('enroll')}
+          >
+            <UserPlus size={20} />
+            <span>Enroll Student</span>
+          </button>
+          <button
+            className={`mobile-menu-item ${currentPage === 'attendance' ? 'active' : ''}`}
+            onClick={() => handleNavigate('attendance')}
+          >
+            <Users size={20} />
+            <span>Attendance Records</span>
+          </button>
+          <button
+            className={`mobile-menu-item ${currentPage === 'cctv' ? 'active' : ''}`}
+            onClick={() => handleNavigate('cctv')}
+          >
+            <Radio size={20} />
+            <span>CCTV Setup</span>
+          </button>
+          <button
+            className={`mobile-menu-item ${currentPage === 'production' ? 'active' : ''}`}
+            onClick={() => handleNavigate('production')}
+          >
+            <Monitor size={20} />
+            <span>Production Mode</span>
+          </button>
+          <button
+            className={`mobile-menu-item ${currentPage === 'settings' ? 'active' : ''}`}
+            onClick={() => handleNavigate('settings')}
+          >
+            <SettingsIcon size={20} />
+            <span>Settings</span>
+          </button>
+        </div>
+      )}
+    </>
+  );
 };

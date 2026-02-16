@@ -1,18 +1,34 @@
 @echo off
-echo Starting Face Recognition Attendance System...
-echo.
+REM Start both backend and frontend servers (Windows)
+setlocal
 
-start "Backend Server" cmd /k "%~dp0\start_backend.bat"
-timeout /t 5 /nobreak >nul
-start "Frontend Server" cmd /k "%~dp0\start_frontend.bat"
+set ROOT_DIR=%~dp0
+
+REM Check if setup has been run
+if not exist "%ROOT_DIR%backend\venv" (
+    echo First run detected. Running setup...
+    call "%ROOT_DIR%setup.bat"
+)
+
+if not exist "%ROOT_DIR%frontend\node_modules" (
+    echo Frontend dependencies missing. Running setup...
+    call "%ROOT_DIR%setup.bat"
+)
+
+echo Starting backend server...
+start "Backend" cmd /c "cd /d %ROOT_DIR%backend && call venv\Scripts\activate.bat && python main.py"
+
+echo Starting frontend server...
+start "Frontend" cmd /c "cd /d %ROOT_DIR%frontend && npm run dev"
 
 echo.
-echo Servers are starting...
-echo Backend: http://localhost:8000
-echo Frontend: http://localhost:5173
+echo ========================================
+echo   App is running!
+echo   Frontend: http://localhost:5173
+echo   Backend:  http://localhost:8000
+echo   API Docs: http://localhost:8000/docs
+echo ========================================
 echo.
-echo Press any key to stop all servers...
-pause >nul
-
-taskkill /FI "WindowTitle eq Backend Server*" /T /F
-taskkill /FI "WindowTitle eq Frontend Server*" /T /F
+echo Close the Backend and Frontend terminal windows to stop.
+echo.
+pause
